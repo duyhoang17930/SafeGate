@@ -67,7 +67,7 @@ http://<raspberry-pi-ip>:8080
 ## Web dashboard
 
 `main.py` also serves a JSON API on port 8080 (`/api/status`, `/api/logs`,
-`/api/users`). The Next.js dashboard in [`dashboard/`](dashboard/README.md)
+`/api/users`, `/api/stats`). The Next.js dashboard in [`dashboard/`](dashboard/README.md)
 uses it to monitor the camera, LCD, LEDs, both servos, buzzer and access log live:
 
 ```bash

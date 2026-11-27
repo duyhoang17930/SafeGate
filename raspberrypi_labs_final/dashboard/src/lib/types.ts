@@ -87,6 +87,21 @@ export interface User {
 
 export type Outcome = "granted" | "ppe_missing" | "denied";
 
+/** One row of /api/stats: scan counts for one name in the access log. */
+export interface UserStats {
+  name: string;
+  student_id: string | null;
+  registered: boolean;
+  total: number;
+  granted: number;
+  ppe_missing: number;
+  missing_helmet: number;
+  missing_vest: number;
+  denied: number;
+  last_seen: string | null;
+  last_status: Outcome | null;
+}
+
 export function classify(status: string | null | undefined, detail?: string | null): Outcome {
   if (status === "GRANTED") return "granted";
   // Older logs recorded missing PPE as DENIED with a MISSING_* detail.

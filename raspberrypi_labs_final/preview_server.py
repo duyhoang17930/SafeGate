@@ -43,6 +43,65 @@ def read_users() -> list[dict]:
     return [dict(row) for row in rows]
 
 
+def classify(status: str, detail: str) -> str:
+    """Same rules as classify() in dashboard/src/lib/types.ts."""
+    if status == "GRANTED":
+        return "granted"
+    # Older logs recorded missing PPE as DENIED with a MISSING_* detail.
+    if status == "PPE_MISSING" or detail.startswith("MISSING_"):
+        return "ppe_missing"
+    return "denied"
+
+
+def read_user_stats(day: str | None = None) -> list[dict]:
+    """Scan counts per user from the full access log (optionally one day: YYYY-MM-DD)."""
+    users = read_users()
+    stats: dict[str, dict] = {}
+
+    def entry(name: str) -> dict:
+        if name not in stats:
+            stats[name] = {
+                "name": name,
+                "student_id": None,
+                "registered": False,
+                "total": 0,
+                "granted": 0,
+                "ppe_missing": 0,
+                "missing_helmet": 0,
+                "missing_vest": 0,
+                "denied": 0,
+                "last_seen": None,
+                "last_status": None,
+            }
+        return stats[name]
+
+    for user in users:
+        item = entry(user["name"])
+        item["student_id"] = user["student_id"]
+        item["registered"] = True
+
+    if LOG_PATH.exists():
+        with LOG_PATH.open(newline="", encoding="utf-8") as fh:
+            for row in csv.DictReader(fh, restval=""):
+                timestamp = row.get("timestamp") or ""
+                if day and not timestamp.startswith(day):
+                    continue
+                name = (row.get("name") or "").strip() or "Unknown"
+                detail = (row.get("detail") or "").upper()
+                outcome = classify(row.get("status") or "", detail)
+                item = entry(name)
+                item["total"] += 1
+                item[outcome] += 1
+                if outcome == "ppe_missing":
+                    item["missing_helmet"] += "HELMET" in detail
+                    item["missing_vest"] += "VEST" in detail
+                if item["last_seen"] is None or timestamp > item["last_seen"]:
+                    item["last_seen"] = timestamp
+                    item["last_status"] = outcome
+
+    return sorted(stats.values(), key=lambda item: (-item["total"], item["name"].lower()))
+
+
 class PreviewServer:
     def __init__(self, camera) -> None:
         self.camera = camera
@@ -88,6 +147,10 @@ class PreviewServer:
                         limit = 100
                     self._json(read_logs(max(1, min(limit, 1000))))
                     return
+                if url.path == "/api/stats":
+                    day = parse_qs(url.query).get("day", [None])[0] or None
+                    self._json(read_user_stats(day))
+                    return
                 if url.path == "/api/users":
                     self._json(read_users())
                     return
@@ -117,7 +180,8 @@ class PreviewServer:
                     return
 
                 if url.path != "/stream.mjpg":
-                    self.send_error(404)
+                    # JSON + CORS so the dashboard sees "HTTP 404", not "Failed to fetch".
+                    self._json({"error": "not found", "path": url.path}, status=404)
                     return
 
                 self.send_response(200)

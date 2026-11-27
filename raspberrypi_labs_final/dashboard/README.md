@@ -34,4 +34,5 @@ it is remembered in the browser. A default can be set with
 | `/api/status`       | 0.5 s | devices, phase, last event, counters     |
 | `/api/logs?limit=N` | 3 s   | latest rows of `logs/access.csv`         |
 | `/api/users`        | 10 s  | registered users (no face embeddings)    |
+| `/api/stats?day=YYYY-MM-DD` | 5 s | scans per user: pass / PPE missing (helmet, vest) / denied; `day` optional |
 | `/stream.mjpg`      | live  | camera stream                            |

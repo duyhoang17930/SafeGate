@@ -5,6 +5,7 @@ import { HardHat, Plug, ScrollText, ShieldCheck, Users } from "lucide-react";
 
 import { CameraCard, BuzzerCard, LcdCard, LedsCard, ServoCard } from "@/components/monitor/device-cards";
 import { OUTCOME, OutcomePill, PhasePill, StatusPill, formatAgo, formatUptime } from "@/components/monitor/status";
+import { UserStatsCard } from "@/components/monitor/user-stats";
 import { ThemeSwitcher } from "@/components/theme-switcher";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -225,6 +226,8 @@ export default function Dashboard() {
             <BuzzerCard buzzer={d?.buzzer} />
           </div>
         </div>
+
+        <UserStatsCard base={base} />
 
         <div className="grid gap-4 lg:grid-cols-3">
           <Card className="lg:col-span-2">
