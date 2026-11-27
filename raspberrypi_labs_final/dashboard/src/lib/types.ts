@@ -16,6 +16,8 @@ export interface ServoDevice {
   angle: number;
   pin: number;
   door: "open" | "locked";
+  lock_angle: number;
+  open_angle: number;
 }
 
 export interface LcdDevice {
@@ -58,7 +60,8 @@ export interface PiStatus {
     yellow_led: PinDevice;
     red_led: PinDevice;
     buzzer: PinDevice;
-    servo: ServoDevice;
+    servo_left: ServoDevice;
+    servo_right: ServoDevice;
     lcd: LcdDevice;
     camera: CameraDevice;
   };

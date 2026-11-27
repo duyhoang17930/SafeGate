@@ -13,8 +13,12 @@ from config import (
     LCD_I2C_ADDRESS,
     LCD_ROWS,
     RED_LED_PIN,
-    SERVO_LOCK_ANGLE,
-    SERVO_PIN,
+    SERVO_LEFT_LOCK_ANGLE,
+    SERVO_LEFT_OPEN_ANGLE,
+    SERVO_LEFT_PIN,
+    SERVO_RIGHT_LOCK_ANGLE,
+    SERVO_RIGHT_OPEN_ANGLE,
+    SERVO_RIGHT_PIN,
     YELLOW_LED_PIN,
 )
 
@@ -35,7 +39,20 @@ class SystemState:
                 "yellow_led": {"on": False, "pin": YELLOW_LED_PIN},
                 "red_led": {"on": False, "pin": RED_LED_PIN},
                 "buzzer": {"on": False, "pin": BUZZER_PIN},
-                "servo": {"angle": SERVO_LOCK_ANGLE, "pin": SERVO_PIN, "door": "locked"},
+                "servo_left": {
+                    "angle": SERVO_LEFT_LOCK_ANGLE,
+                    "pin": SERVO_LEFT_PIN,
+                    "door": "locked",
+                    "lock_angle": SERVO_LEFT_LOCK_ANGLE,
+                    "open_angle": SERVO_LEFT_OPEN_ANGLE,
+                },
+                "servo_right": {
+                    "angle": SERVO_RIGHT_LOCK_ANGLE,
+                    "pin": SERVO_RIGHT_PIN,
+                    "door": "locked",
+                    "lock_angle": SERVO_RIGHT_LOCK_ANGLE,
+                    "open_angle": SERVO_RIGHT_OPEN_ANGLE,
+                },
                 "lcd": {
                     "connected": False,
                     "address": f"0x{LCD_I2C_ADDRESS:02X}",

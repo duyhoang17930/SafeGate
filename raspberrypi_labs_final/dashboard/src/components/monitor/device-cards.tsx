@@ -105,23 +105,25 @@ export function BuzzerCard({ buzzer }: { buzzer?: PinDevice }) {
   );
 }
 
-export function ServoCard({ servo }: { servo?: ServoDevice }) {
-  const angle = servo?.angle ?? 0;
+/** Point on the gauge arc for a servo angle (0° = left, 90° = top, 180° = right). */
+function arcPoint(angle: number) {
+  const rad = (angle * Math.PI) / 180;
+  return { x: 100 - 80 * Math.cos(rad), y: 100 - 80 * Math.sin(rad) };
+}
+
+function ServoGauge({ label, servo, fallbackLock }: { label: string; servo?: ServoDevice; fallbackLock: number }) {
+  const lock = servo?.lock_angle ?? fallbackLock;
+  const openAngle = servo?.open_angle ?? 90;
+  const angle = servo?.angle ?? lock;
   const open = servo?.door === "open";
+  const from = arcPoint(Math.min(lock, openAngle));
+  const to = arcPoint(Math.max(lock, openAngle));
   return (
-    <DeviceCard
-      title="Door servo"
-      icon={open ? DoorOpen : DoorClosed}
-      status={
-        <StatusPill tone={open ? "ok" : "idle"} icon={open ? DoorOpen : DoorClosed}>
-          {open ? "Open" : "Locked"}
-        </StatusPill>
-      }
-    >
-      <svg viewBox="0 0 200 112" className="mx-auto w-full max-w-[200px]" role="img" aria-label={`Servo at ${angle} degrees`}>
+    <div className="flex-1">
+      <svg viewBox="0 0 200 112" className="mx-auto w-full max-w-[180px]" role="img" aria-label={`${label} servo at ${angle} degrees`}>
         <path d="M20 100 A80 80 0 0 1 180 100" fill="none" className="stroke-muted" strokeWidth="10" strokeLinecap="round" />
         <path
-          d="M20 100 A80 80 0 0 1 100 20"
+          d={`M${from.x} ${from.y} A80 80 0 0 1 ${to.x} ${to.y}`}
           fill="none"
           className={open ? "stroke-emerald-500" : "stroke-slate-300 dark:stroke-slate-600"}
           strokeWidth="10"
@@ -136,8 +138,31 @@ export function ServoCard({ servo }: { servo?: ServoDevice }) {
         <text x="170" y="111" fontSize="10" className="fill-muted-foreground">180°</text>
       </svg>
       <div className="mt-1 text-center">
+        <div className="text-xs font-medium text-muted-foreground">{label}</div>
         <span className="text-2xl font-semibold">{angle}°</span>
-        <span className="text-xs text-muted-foreground"> · GPIO {servo?.pin ?? "-"}</span>
+        <div className="text-xs text-muted-foreground">
+          {lock}° → {openAngle}° · GPIO {servo?.pin ?? "-"}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function ServoCard({ left, right }: { left?: ServoDevice; right?: ServoDevice }) {
+  const open = left?.door === "open" || right?.door === "open";
+  return (
+    <DeviceCard
+      title="Door servos"
+      icon={open ? DoorOpen : DoorClosed}
+      status={
+        <StatusPill tone={open ? "ok" : "idle"} icon={open ? DoorOpen : DoorClosed}>
+          {open ? "Open" : "Locked"}
+        </StatusPill>
+      }
+    >
+      <div className="flex gap-3">
+        <ServoGauge label="Left" servo={left} fallbackLock={0} />
+        <ServoGauge label="Right" servo={right} fallbackLock={180} />
       </div>
     </DeviceCard>
   );

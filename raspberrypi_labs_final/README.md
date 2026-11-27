@@ -1,12 +1,12 @@
 # Raspberry Pi Safety Access (Final)
 
-Face recognition + PPE (helmet & vest) check that controls a door servo,
+Face recognition + PPE (helmet & vest) check that controls two door servos,
 3 status LEDs, a buzzer and an I2C LCD.
 
 ## Behavior
 
 ```text
-known face + helmet + vest -> LCD "Access granted", green LED, servo opens 90 degrees for 3 s
+known face + helmet + vest -> LCD "Access granted", green LED, both servos open for 3 s (left 0->90, right 180->90)
 known face + missing PPE   -> LCD "PPE missing",    yellow LED + buzzer
 unknown face               -> LCD "Access denied",  red LED + buzzer
 no face                    -> LCD "Waiting face",   all outputs off, door locked
@@ -20,13 +20,14 @@ no face                    -> LCD "Waiting face",   all outputs off, door locked
 | Yellow LED (+ 220-330 ohm)    | GPIO 23                     |
 | Red LED (+ 220-330 ohm)       | GPIO 27                     |
 | Active buzzer                 | GPIO 22                     |
-| Servo signal (SG90/MG90)      | GPIO 18                     |
+| Left servo signal (SG90/MG90) | GPIO 18 (locked 0, open 90) |
+| Right servo signal            | GPIO 13 (locked 180, open 90) |
 | LCD 16x2 I2C (PCF8574, 0x27)  | SDA = GPIO 2, SCL = GPIO 3  |
 | USB camera                    | `/dev/video0`               |
 
 Full step-by-step wiring, header diagram and checks: [`WIRING.md`](WIRING.md).
 
-Power the servo and the LCD from 5V and share GND with the Pi.
+Power the servos and the LCD from 5V and share GND with the Pi.
 Enable I2C with `sudo raspi-config` -> Interface Options -> I2C, then check
 the LCD with `i2cdetect -y 1` (should show `27`).
 
@@ -67,7 +68,7 @@ http://<raspberry-pi-ip>:8080
 
 `main.py` also serves a JSON API on port 8080 (`/api/status`, `/api/logs`,
 `/api/users`). The Next.js dashboard in [`dashboard/`](dashboard/README.md)
-uses it to monitor the camera, LCD, LEDs, servo, buzzer and access log live:
+uses it to monitor the camera, LCD, LEDs, both servos, buzzer and access log live:
 
 ```bash
 cd dashboard && npm install && npm run dev

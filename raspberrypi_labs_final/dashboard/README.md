@@ -8,7 +8,7 @@ It shows, live:
 
 - Camera stream (MJPEG) and camera health
 - LCD 16x2 contents, as currently shown on the real display
-- Green / yellow / red LEDs, buzzer and door servo angle
+- Green / yellow / red LEDs, buzzer and both door servo angles
 - Current phase, last decision (name, score, helmet, vest)
 - Granted / PPE missing / denied counters, access log, registered users
 

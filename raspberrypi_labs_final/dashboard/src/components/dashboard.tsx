@@ -134,7 +134,7 @@ export default function Dashboard() {
             <div className="min-w-0">
               <h1 className="truncate text-base font-semibold tracking-tight sm:text-lg">{s?.system.title ?? "Safety Access"} Monitor</h1>
               <p className="hidden truncate text-xs text-muted-foreground sm:block">
-                Raspberry Pi face + PPE access control · camera, LCD, LEDs, servo and buzzer
+                Raspberry Pi face + PPE access control · camera, LCD, LEDs, 2 servos and buzzer
               </p>
             </div>
           </div>
@@ -221,7 +221,7 @@ export default function Dashboard() {
           <div className="flex flex-col gap-4">
             <LcdCard lcd={d?.lcd} />
             <LedsCard green={d?.green_led} yellow={d?.yellow_led} red={d?.red_led} />
-            <ServoCard servo={d?.servo} />
+            <ServoCard left={d?.servo_left} right={d?.servo_right} />
             <BuzzerCard buzzer={d?.buzzer} />
           </div>
         </div>

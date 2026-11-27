@@ -13,8 +13,8 @@ All pin numbers are **BCM GPIO numbers**, as set in `config.py`.
 | 3   | LEDs: green, yellow, red               |                                         |
 | 3   | 220–330 Ω resistors                    | one per LED                             |
 | 1   | Active buzzer (3.3–5 V)                | active = beeps with plain DC            |
-| 1   | Servo SG90 / MG90S                     |                                         |
-| 1   | External 5 V supply (≥1 A) for servo   | recommended; see servo section          |
+| 2   | Servo SG90 / MG90S                     | left + right door                       |
+| 1   | External 5 V supply (≥2 A) for servos  | required for 2 servos                   |
 | –   | Breadboard + jumper wires              |                                         |
 
 ## Pin summary
@@ -31,31 +31,32 @@ All pin numbers are **BCM GPIO numbers**, as set in `config.py`.
 | All LEDs       | cathode (−, short leg) | GND (pin 14)          |
 | Buzzer         | +                | GPIO22 (pin 15)         |
 | Buzzer         | −                | GND (pin 9)             |
-| Servo          | signal (orange/yellow) | GPIO18 (pin 12)   |
-| Servo          | VCC (red)        | external 5V + (or Pi 5V pin 4, see below) |
-| Servo          | GND (brown/black)| external 5V − **and** Pi GND (pin 20)     |
+| Left servo     | signal (orange/yellow) | GPIO18 (pin 12)   |
+| Right servo    | signal (orange/yellow) | GPIO13 (pin 33)   |
+| Both servos    | VCC (red)        | external 5V +           |
+| Both servos    | GND (brown/black)| external 5V − **and** Pi GND (pin 20)     |
 | Camera         | USB              | any USB port            |
 
 ## Header layout (used pins marked)
 
 ```text
                  3V3  (1) (2)  5V   <- LCD VCC
-               GPIO2  (3) (4)  5V   <- servo VCC (only without external supply)
+               GPIO2  (3) (4)  5V
                GPIO3  (5) (6)  GND
                GPIO4  (7) (8)  GPIO14
   Buzzer - ->    GND  (9) (10) GPIO15
- Green LED -> GPIO17 (11) (12) GPIO18 <- servo signal
+ Green LED -> GPIO17 (11) (12) GPIO18 <- left servo signal
    Red LED -> GPIO27 (13) (14) GND    <- LED cathodes
   Buzzer + -> GPIO22 (15) (16) GPIO23 <- yellow LED
                  3V3 (17) (18) GPIO24
-              GPIO10 (19) (20) GND    <- servo / external supply GND
+              GPIO10 (19) (20) GND    <- servos / external supply GND
                GPIO9 (21) (22) GPIO25
               GPIO11 (23) (24) GPIO8
                  GND (25) (26) GPIO7
                GPIO0 (27) (28) GPIO1
                GPIO5 (29) (30) GND
                GPIO6 (31) (32) GPIO12
-              GPIO13 (33) (34) GND
+ R. servo  -> GPIO13 (33) (34) GND
    LCD SDA -> GPIO19 (35) (36) GPIO16
    LCD SCL -> GPIO26 (37) (38) GPIO20
    LCD GND ->    GND (39) (40) GPIO21
@@ -124,17 +125,20 @@ Buzzer -                  -> GND    (pin 9)
 Use an **active** buzzer: the code only switches the pin on/off. A passive buzzer will just click.
 For a loud buzzer that draws more than ~15 mA, drive it through an NPN transistor (e.g. 2N2222 + 1 kΩ base resistor) instead of straight from the GPIO pin.
 
-### Servo (door lock)
+### Servos (double door lock)
 
 ```text
-Servo signal (orange/yellow) -> GPIO18 (pin 12)
-Servo VCC    (red)           -> external 5V supply +
-Servo GND    (brown/black)   -> external 5V supply −
+Left servo  signal (orange/yellow) -> GPIO18 (pin 12)
+Right servo signal (orange/yellow) -> GPIO13 (pin 33)
+Both servos VCC    (red)           -> external 5V supply +
+Both servos GND    (brown/black)   -> external 5V supply −
 External supply −            -> Pi GND (pin 20)   <- shared ground is required
 ```
 
-- 0° = locked, 90° = open (`SERVO_LOCK_ANGLE` / `SERVO_OPEN_ANGLE` in `config.py`).
-- A single SG90 with no load *can* run from the Pi 5V pin (pin 4) for testing, but its current spikes may reset the Pi or corrupt the SD card. Use an external supply for the final setup.
+- Left servo: 0° = locked, 90° = open (`SERVO_LEFT_LOCK_ANGLE` / `SERVO_LEFT_OPEN_ANGLE` in `config.py`).
+- Right servo: 180° = locked, 90° = open (`SERVO_RIGHT_LOCK_ANGLE` / `SERVO_RIGHT_OPEN_ANGLE`).
+- Both move at the same time, so the two door leaves swing towards the middle.
+- Two servos moving together draw too much current for the Pi 5V pin; use an external supply.
 - Never connect servo VCC to a 3.3V pin.
 
 ### USB camera
@@ -165,7 +169,7 @@ python main.py
 On start the log must **not** contain these lines; if it does, check the wiring for that part:
 
 ```text
-[HARDWARE] GPIO unavailable, using mock mode: ...   -> LEDs / buzzer / servo not driven
+[HARDWARE] GPIO unavailable, using mock mode: ...   -> LEDs / buzzer / servos not driven
 [DISPLAY] LCD unavailable, using console: ...       -> LCD not found on I2C
 Could not open camera: 0                            -> camera not detected
 ```
@@ -183,7 +187,7 @@ The web dashboard also shows `GPIO mock mode` and `Console fallback` badges in t
 ## Expected behavior
 
 ```text
-known face + helmet + vest -> LCD "Access granted", green LED, servo opens 90° for 3 s
+known face + helmet + vest -> LCD "Access granted", green LED, both servos open for 3 s (left 0°→90°, right 180°→90°)
 known face + missing PPE   -> LCD "PPE missing",    yellow LED + buzzer 2 s
 unknown face               -> LCD "Access denied",  red LED + buzzer 1.5 s
 no face                    -> LCD "Waiting face",   all off, door locked
