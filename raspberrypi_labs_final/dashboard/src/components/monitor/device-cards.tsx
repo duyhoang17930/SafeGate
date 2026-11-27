@@ -232,20 +232,23 @@ export function CameraCard({
         )
       }
     >
-      <div className="relative aspect-[4/3] w-full overflow-hidden rounded-lg border bg-muted/40">
-        {streamUrl ? (
-          // MJPEG streams need a plain <img>; next/image cannot render them.
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={streamUrl} alt="Live camera stream from the Raspberry Pi" className="h-full w-full object-contain" />
-        ) : (
-          <div className="grid h-full place-items-center text-sm text-muted-foreground">No stream</div>
-        )}
-      </div>
-      <div className="mt-2 flex flex-wrap justify-between gap-2 text-xs text-muted-foreground">
-        <span>
-          {camera?.width ?? "-"}×{camera?.height ?? "-"} · USB / V4L2
-        </span>
-        <span>Last frame: {age === null ? "never" : formatAgo(age)}</span>
+      {/* Capped width keeps the 4:3 preview from getting too tall on wide screens. */}
+      <div className="mx-auto w-full max-w-2xl">
+        <div className="relative aspect-[4/3] w-full overflow-hidden rounded-lg border bg-muted/40">
+          {streamUrl ? (
+            // MJPEG streams need a plain <img>; next/image cannot render them.
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={streamUrl} alt="Live camera stream from the Raspberry Pi" className="h-full w-full object-contain" />
+          ) : (
+            <div className="grid h-full place-items-center text-sm text-muted-foreground">No stream</div>
+          )}
+        </div>
+        <div className="mt-2 flex flex-wrap justify-between gap-2 text-xs text-muted-foreground">
+          <span>
+            {camera?.width ?? "-"}×{camera?.height ?? "-"} · USB / V4L2
+          </span>
+          <span>Last frame: {age === null ? "never" : formatAgo(age)}</span>
+        </div>
       </div>
     </DeviceCard>
   );

@@ -53,8 +53,11 @@ def classify(status: str, detail: str) -> str:
     return "denied"
 
 
-def read_user_stats(day: str | None = None) -> list[dict]:
-    """Scan counts per user from the full access log (optionally one day: YYYY-MM-DD)."""
+def read_user_stats(start: str | None = None, end: str | None = None) -> list[dict]:
+    """Scan counts per user from the full access log.
+
+    start / end are inclusive local dates (YYYY-MM-DD); None means unbounded.
+    """
     users = read_users()
     stats: dict[str, dict] = {}
 
@@ -84,7 +87,8 @@ def read_user_stats(day: str | None = None) -> list[dict]:
         with LOG_PATH.open(newline="", encoding="utf-8") as fh:
             for row in csv.DictReader(fh, restval=""):
                 timestamp = row.get("timestamp") or ""
-                if day and not timestamp.startswith(day):
+                date = timestamp[:10]
+                if (start and date < start) or (end and date > end):
                     continue
                 name = (row.get("name") or "").strip() or "Unknown"
                 detail = (row.get("detail") or "").upper()
@@ -148,8 +152,11 @@ class PreviewServer:
                     self._json(read_logs(max(1, min(limit, 1000))))
                     return
                 if url.path == "/api/stats":
-                    day = parse_qs(url.query).get("day", [None])[0] or None
-                    self._json(read_user_stats(day))
+                    query = parse_qs(url.query)
+                    day = query.get("day", [None])[0] or None
+                    start = query.get("from", [day])[0] or None
+                    end = query.get("to", [day])[0] or None
+                    self._json(read_user_stats(start, end))
                     return
                 if url.path == "/api/users":
                     self._json(read_users())

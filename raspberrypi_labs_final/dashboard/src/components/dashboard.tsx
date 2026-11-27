@@ -185,14 +185,14 @@ export default function Dashboard() {
           </Card>
         </div>
 
-        <div className="grid items-start gap-4 lg:grid-cols-3">
+        <div className="grid gap-4 lg:grid-cols-3">
           <div className="flex flex-col gap-4 lg:col-span-2">
             <CameraCard
               camera={d?.camera}
               serverTime={s?.server_time}
               streamUrl={base ? `${base}/stream.mjpg?k=${streamKey}` : null}
             />
-            <Card>
+            <Card className="flex-1">
               <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 p-4 pb-3">
                 <CardTitle className="flex items-center gap-2 text-sm">
                   <HardHat className="h-4 w-4 text-sky-500" />
