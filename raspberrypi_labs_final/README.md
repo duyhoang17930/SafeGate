@@ -6,7 +6,7 @@ Face recognition + PPE (helmet & vest) check that controls two door servos,
 ## Behavior
 
 ```text
-known face + helmet + vest -> LCD "Access granted", green LED, both servos open for 3 s (left 0->90, right 180->90)
+known face + helmet + vest -> LCD "Access granted", green LED, both servos open for 3 s (left 90->0, right 90->180)
 known face + missing PPE   -> LCD "PPE missing",    yellow LED + buzzer
 unknown face               -> LCD "Access denied",  red LED + buzzer
 no face                    -> LCD "Waiting face",   all outputs off, door locked
@@ -20,8 +20,8 @@ no face                    -> LCD "Waiting face",   all outputs off, door locked
 | Yellow LED (+ 220-330 ohm)    | GPIO 23                     |
 | Red LED (+ 220-330 ohm)       | GPIO 27                     |
 | Active buzzer                 | GPIO 22                     |
-| Left servo signal (SG90/MG90) | GPIO 18 (locked 0, open 90) |
-| Right servo signal            | GPIO 13 (locked 180, open 90) |
+| Left servo signal (SG90/MG90) | GPIO 18 (locked 90, open 0) |
+| Right servo signal            | GPIO 13 (locked 90, open 180) |
 | LCD 16x2 I2C (PCF8574, 0x27)  | SDA = GPIO 2, SCL = GPIO 3  |
 | USB camera                    | `/dev/video0`               |
 

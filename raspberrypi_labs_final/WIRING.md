@@ -135,9 +135,9 @@ Both servos GND    (brown/black)   -> external 5V supply −
 External supply −            -> Pi GND (pin 20)   <- shared ground is required
 ```
 
-- Left servo: 0° = locked, 90° = open (`SERVO_LEFT_LOCK_ANGLE` / `SERVO_LEFT_OPEN_ANGLE` in `config.py`).
-- Right servo: 180° = locked, 90° = open (`SERVO_RIGHT_LOCK_ANGLE` / `SERVO_RIGHT_OPEN_ANGLE`).
-- Both move at the same time, so the two door leaves swing towards the middle.
+- Left servo: 90° = locked, 0° = open (`SERVO_LEFT_LOCK_ANGLE` / `SERVO_LEFT_OPEN_ANGLE` in `config.py`).
+- Right servo: 90° = locked, 180° = open (`SERVO_RIGHT_LOCK_ANGLE` / `SERVO_RIGHT_OPEN_ANGLE`).
+- Both move at the same time, so the two door leaves swing outwards from the middle.
 - Two servos moving together draw too much current for the Pi 5V pin; use an external supply.
 - Never connect servo VCC to a 3.3V pin.
 
@@ -187,7 +187,7 @@ The web dashboard also shows `GPIO mock mode` and `Console fallback` badges in t
 ## Expected behavior
 
 ```text
-known face + helmet + vest -> LCD "Access granted", green LED, both servos open for 3 s (left 0°→90°, right 180°→90°)
+known face + helmet + vest -> LCD "Access granted", green LED, both servos open for 3 s (left 90°→0°, right 90°→180°)
 known face + missing PPE   -> LCD "PPE missing",    yellow LED + buzzer 2 s
 unknown face               -> LCD "Access denied",  red LED + buzzer 1.5 s
 no face                    -> LCD "Waiting face",   all off, door locked

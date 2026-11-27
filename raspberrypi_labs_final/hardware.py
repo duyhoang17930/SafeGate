@@ -31,7 +31,7 @@ class Hardware:
     """Green/yellow/red LEDs, buzzer and two door servos.
 
     granted     -> green LED on + both servos open the door
-                   (left 0° -> 90°, right 180° -> 90°)
+                   (left 90° -> 0°, right 90° -> 180°)
     ppe missing -> yellow LED + buzzer
     denied      -> red LED + buzzer
     """

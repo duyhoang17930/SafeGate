@@ -113,7 +113,7 @@ function arcPoint(angle: number) {
 
 function ServoGauge({ label, servo, fallbackLock }: { label: string; servo?: ServoDevice; fallbackLock: number }) {
   const lock = servo?.lock_angle ?? fallbackLock;
-  const openAngle = servo?.open_angle ?? 90;
+  const openAngle = servo?.open_angle ?? (label === "Left" ? 0 : 180);
   const angle = servo?.angle ?? lock;
   const open = servo?.door === "open";
   const from = arcPoint(Math.min(lock, openAngle));
@@ -161,8 +161,8 @@ export function ServoCard({ left, right }: { left?: ServoDevice; right?: ServoDe
       }
     >
       <div className="flex gap-3">
-        <ServoGauge label="Left" servo={left} fallbackLock={0} />
-        <ServoGauge label="Right" servo={right} fallbackLock={180} />
+        <ServoGauge label="Left" servo={left} fallbackLock={90} />
+        <ServoGauge label="Right" servo={right} fallbackLock={90} />
       </div>
     </DeviceCard>
   );

@@ -38,15 +38,15 @@ YELLOW_LED_PIN = 23
 RED_LED_PIN = 27
 BUZZER_PIN = 22
 
-# Two door servos that swing towards each other (double door):
-# - left  servo: locked 0°   -> open 90°
-# - right servo: locked 180° -> open 90°
+# Two door servos that swing away from each other (double door):
+# - left  servo: locked 90° -> open 0°
+# - right servo: locked 90° -> open 180°
 SERVO_LEFT_PIN = 18
 SERVO_RIGHT_PIN = 13
-SERVO_LEFT_LOCK_ANGLE = 0
-SERVO_LEFT_OPEN_ANGLE = 90
-SERVO_RIGHT_LOCK_ANGLE = 180
-SERVO_RIGHT_OPEN_ANGLE = 90
+SERVO_LEFT_LOCK_ANGLE = 134
+SERVO_LEFT_OPEN_ANGLE = 45
+SERVO_RIGHT_LOCK_ANGLE = 95
+SERVO_RIGHT_OPEN_ANGLE = 180
 DOOR_OPEN_SECONDS = 3.0
 YELLOW_BUZZ_SECONDS = 2.0
 DENIED_BUZZ_SECONDS = 1.5
